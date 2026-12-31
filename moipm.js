@@ -27,6 +27,7 @@ function escapeHtml(text) {
 
 function formatInline(text) {
   return escapeHtml(text)
+    .replace(/\*([^\s*](?:[^*\n]*?[^\s*])?)\*/g, "<em>$1</em>")
     .replace(/\[\^(\d+)\]/g, "<sup>[$1]</sup>");
 }
 
@@ -67,7 +68,7 @@ function MOIPMPlugin() {
   this.name = "MOIPM (GitHub TL)";
   this.icon = "ppt1.webp";
   this.site = ORIGIN_SITE;
-  this.version = "1.1.0";
+  this.version = "1.2.0";
 }
 
 MOIPMPlugin.prototype.popularNovels = function (pageNo) {
