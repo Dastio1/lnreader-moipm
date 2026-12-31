@@ -4,8 +4,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 var fetchLib = require("@libs/fetch");
 var novelStatusLib = require("@libs/novelStatus");
 
-var SITE = "https://mysteriesofimmortalpuppetmaster.github.io/";
-var COVER = SITE + "cover50.webp";
+var ORIGIN_SITE = "https://mysteriesofimmortalpuppetmaster.github.io/";
+var DATA_SITE = "https://raw.githubusercontent.com/Dastio1/lnreader-moipm/main/";
+var COVER = ORIGIN_SITE + "cover50.webp";
 var NOVEL_PATH = "moipm";
 var NOVEL_NAME = "Mysteries Of Immortal Puppet Master";
 var SUMMARY = [
@@ -39,6 +40,10 @@ function textToHtml(raw) {
   for (var i = 0; i < blocks.length; i++) {
     var block = blocks[i].trim();
     if (!block) continue;
+    if (/^\*\*\*$/.test(block)) {
+      out.push("<hr/>");
+      continue;
+    }
     if (/^Notes:\s*$/i.test(block)) {
       out.push("<hr/><h3>Notes</h3>");
       continue;
@@ -61,8 +66,8 @@ function MOIPMPlugin() {
   this.id = "moipm-github";
   this.name = "MOIPM (GitHub TL)";
   this.icon = "ppt1.webp";
-  this.site = SITE;
-  this.version = "1.0.0";
+  this.site = ORIGIN_SITE;
+  this.version = "1.1.0";
 }
 
 MOIPMPlugin.prototype.popularNovels = function (pageNo) {
@@ -84,7 +89,7 @@ MOIPMPlugin.prototype.searchNovels = function (searchTerm, pageNo) {
   }
   var q = String(searchTerm || "").trim().toLowerCase();
   var haystack =
-    "mysteries of immortal puppet master moipm advent of immortal truth xian gong kaiwu gu zhen ren 仙工开物 蛊真人";
+    "mysteries of immortal puppet master moipm advent of immortal truth xian gong kaiwu gu zhen ren 仙工开物 蛊真人 polished";
   if (!q || haystack.indexOf(q) !== -1) {
     return Promise.resolve([
       {
@@ -98,7 +103,7 @@ MOIPMPlugin.prototype.searchNovels = function (searchTerm, pageNo) {
 };
 
 MOIPMPlugin.prototype.parseNovel = function (novelPath) {
-  return fetchLib.fetchApi(SITE + "chapters.json").then(function (res) {
+  return fetchLib.fetchApi(DATA_SITE + "chapters.json").then(function (res) {
     if (!res.ok) {
       throw new Error("Failed to load chapters.json (HTTP " + res.status + ")");
     }
@@ -130,7 +135,7 @@ MOIPMPlugin.prototype.parseNovel = function (novelPath) {
 };
 
 MOIPMPlugin.prototype.parseChapter = function (chapterPath) {
-  var url = /^https?:\/\//i.test(chapterPath) ? chapterPath : SITE + chapterPath;
+  var url = /^https?:\/\//i.test(chapterPath) ? chapterPath : DATA_SITE + chapterPath;
   return fetchLib.fetchApi(url).then(function (res) {
     if (!res.ok) {
       throw new Error("Failed to load chapter (HTTP " + res.status + ")");
@@ -143,12 +148,12 @@ MOIPMPlugin.prototype.parseChapter = function (chapterPath) {
 
 MOIPMPlugin.prototype.resolveUrl = function (path, isNovel) {
   if (isNovel || path === NOVEL_PATH) {
-    return SITE;
+    return ORIGIN_SITE;
   }
   var slug = decodeURIComponent(String(path || ""))
     .replace(/^chapters\//, "")
     .replace(/\.txt$/i, "");
-  return SITE + "read/" + encodeURIComponent(slug) + "/";
+  return ORIGIN_SITE + "read/" + encodeURIComponent(slug) + "/";
 };
 
 exports.default = new MOIPMPlugin();
