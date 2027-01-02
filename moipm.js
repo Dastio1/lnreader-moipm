@@ -68,7 +68,7 @@ function MOIPMPlugin() {
   this.name = "MOIPM (GitHub TL)";
   this.icon = "ppt1.webp";
   this.site = ORIGIN_SITE;
-  this.version = "1.2.0";
+  this.version = "1.3.0";
 }
 
 MOIPMPlugin.prototype.popularNovels = function (pageNo) {
